@@ -16,7 +16,9 @@ def evaluate_model(model, test_loader, device, class_names, exp_name="default"):
 
     metrics = calculate_metrics(all_labels, all_preds)
     
-    save_file = f"evaluation_results_{exp_name}.txt"
+    import os
+    from src.utils.config import RESULTS_DIR
+    save_file = os.path.join(RESULTS_DIR, f"evaluation_results_{exp_name}.txt")
 
     print(f"\n--- Results for {exp_name} ---")
     print(f"Test Accuracy: {metrics['accuracy']:.2f}%")
