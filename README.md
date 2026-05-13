@@ -12,16 +12,18 @@ Bu proje, Beyin Tümörü (Brain Tumor) MRI görüntülerini derin öğrenme tek
 * **Tkinter**: Kullanıcı dostu GUI (Arayüz) araçları.
 
 ## Dataset Yapısı
-Proje, endüstri standartlarına uygun olarak katmanlı veri mimarisi kullanmaktadır. Veri setinizin `data/raw/` dizini altında aşağıdaki hiyerarşiye sahip olması beklenmektedir:
+Projede kullanılan veri setini GitHub deposunda barındırmak yerine aşağıdaki Kaggle bağlantısından indirebilirsiniz:
+[Brain Tumor MRI Dataset - Kaggle](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset)
+
+Veri setini indirdikten sonra, proje kök dizininde `data/raw/` klasörü oluşturup veri setindeki sınıfları (glioma, meningioma, notumor, pituitary) doğrudan bu klasörün içine çıkarmanız gerekmektedir. Örnek veri hiyerarşisi aşağıdaki gibi olmalıdır:
 
 ```text
 data/
 ├── raw/
-│   └── dataset_braintumorMRI/
-│       ├── glioma/
-│       ├── meningioma/
-│       ├── notumor/
-│       └── pituitary/
+│   ├── glioma/
+│   ├── meningioma/
+│   ├── notumor/
+│   └── pituitary/
 ├── interim/
 ├── processed/
 └── external/
@@ -53,11 +55,23 @@ Projenin gereksinimlerini kurmak ve sistemi çalışır duruma getirmek için a�
 ## Kullanım Kılavuzu
 
 ### Eğitim (Training) ve Test Komutları
-Eğitim sürecini, parametre optimizasyonunu ve ardından gelecek testleri başlatmak için ana dizindeyken aşağıdaki komutu çalıştırabilirsiniz. `main.py` dosyası tüm pipeline'ı yönetir:
+Eğitim sürecini, parametre optimizasyonunu ve ardından gelecek testleri başlatmak için ana dizindeyken aşağıdaki komutu çalıştırabilirsiniz. `main.py` dosyası tüm pipeline'ı yönetir.
 
+Otomatik donanım seçimi (sistemde GPU varsa GPU, yoksa CPU kullanılır) ile başlatmak için:
 ```bash
 python main.py
 ```
+
+Eğitimi ve değerlendirmeyi belirli bir donanım üzerinde (CPU veya GPU) zorlamak için `--device` parametresini kullanabilirsiniz:
+```bash
+# Sadece CPU kullanarak başlatmak için:
+python main.py --device cpu
+
+# Sadece GPU (CUDA) kullanarak başlatmak için:
+python main.py --device cuda
+```
+
+*Not: Eğitim ve doğrulama süreçleri sırasında terminal üzerinde anlık kayıp (loss) değerlerini ve batch ilerlemesini gösteren dinamik bir ilerleme çubuğu (progress bar) bulunmaktadır.*
 
 ### GUI (Arayüz) Araçları
 Eğitilen modelleri kullanarak tekli resim sınıflandırma testi (Inference) yapmak veya görüntü işleme araçlarını (Layering, Vanishing, Boundaries) kullanmak için ana arayüzü başlatın:

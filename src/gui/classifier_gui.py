@@ -11,11 +11,11 @@ from PIL import Image, ImageTk
 import torch
 from torchvision import transforms
 from src.models.cnn import SimpleCNN
-from src.utils.config import config
+from src.utils.config import config, MODELS_DIR
 
 image_size = config['input-size']
 data_path_main = os.path.join(root_dir, config['data_path_main'])
-model_path = os.path.join(root_dir, "model.pth")
+model_path = os.path.join(MODELS_DIR, "model.pth")
 
 
 class ImageClassifierGUI:

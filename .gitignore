@@ -1,9 +1,6 @@
-.idea
-__pycache__
-dataset*/
-evaluation_results.txt
-training_results.txt
-model.pth
-t-model.pth
-t-learning_training_results.txt
-t-learning_evaluation_results.txt
+.idea/
+venv/
+__pycache__/
+*.pyc
+outputs/
+data/

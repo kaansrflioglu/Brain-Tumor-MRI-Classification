@@ -3,12 +3,13 @@ from torch import nn
 import torch.optim as optim
 import matplotlib.pyplot as plt
 import shutil
-from src.utils.config import config
+import os
+from src.utils.config import config, MODELS_DIR, RESULTS_DIR, PLOTS_DIR
 from src.data.loader import get_data_loaders
 from src.models.cnn import SimpleCNN
 from .trainer import train_epoch, validate_epoch
 
-def run_train_process():
+def run_train_process(device_type="auto"):
     data_path = config["data_path_main"]
     input_size = config["input-size"]
     batch_size = config["batch-size"]
@@ -16,7 +17,12 @@ def run_train_process():
 
     train_loader, val_loader, _, classes = get_data_loaders(data_path, input_size, batch_size)
 
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if device_type == "auto":
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    else:
+        device = torch.device(device_type)
+    
+    print(f"Using device: {device} for Training")
 
     experiments = [
         {"name": "Exp1_Adam", "optimizer": "Adam", "lr": 0.0001},
@@ -38,7 +44,7 @@ def run_train_process():
         criterion = nn.CrossEntropyLoss()
 
         history = {"train_loss": [], "val_loss": [], "val_acc": []}
-        save_file = f"training_results_{exp['name']}.txt"
+        save_file = os.path.join(RESULTS_DIR, f"training_results_{exp['name']}.txt")
 
         for epoch in range(epochs):
             t_loss = train_epoch(model, train_loader, optimizer, criterion, device)
@@ -52,11 +58,11 @@ def run_train_process():
             with open(save_file, "a") as file:
                 file.write(f"Epoch {epoch + 1}/{epochs}, Train Loss: {t_loss:.4f}, Val Loss: {v_loss:.4f}, Val Accuracy: {v_acc:.2f}%\n")
         
-        torch.save(model.state_dict(), f"model_{exp['name']}.pth")
+        torch.save(model.state_dict(), os.path.join(MODELS_DIR, f"model_{exp['name']}.pth"))
         all_history[exp['name']] = history
 
     # Save the first experiment's model as model.pth for GUI compatibility
-    shutil.copy(f"model_{experiments[0]['name']}.pth", "model.pth")
+    shutil.copy(os.path.join(MODELS_DIR, f"model_{experiments[0]['name']}.pth"), os.path.join(MODELS_DIR, "model.pth"))
 
     # Plot Loss Curves
     plt.figure(figsize=(10, 5))
@@ -68,7 +74,7 @@ def run_train_process():
     plt.xlabel("Epochs")
     plt.ylabel("Loss")
     plt.legend()
-    plt.savefig("loss_curves.png")
+    plt.savefig(os.path.join(PLOTS_DIR, "loss_curves.png"))
     plt.close()
     
-    print("\nTraining completed. Loss curves saved as loss_curves.png")
+    print("\nTraining completed. Loss curves saved to outputs/plots/loss_curves.png")

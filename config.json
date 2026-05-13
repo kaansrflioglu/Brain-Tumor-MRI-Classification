@@ -1,5 +1,5 @@
 {
-  "data_path_main": "data/raw/dataset_braintumorMRI",
+  "data_path_main": "data/raw",
   "inputChannels": 3,
   "epochs": 10,
   "input-size": 224,
