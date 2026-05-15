@@ -8,14 +8,11 @@ import numpy as np
 
 
 def select_image():
-    root = tk.Tk()
-    root.withdraw()
     file_path = filedialog.askopenfilename(
         initialdir=os.path.expanduser("~"),
         title="Select Image",
         filetypes=(("Image files", "*.jpg *.jpeg *.png"), ("all files", "*.*"))
     )
-    root.destroy()
 
     if not file_path:
         print("No image selected.")
@@ -75,10 +72,13 @@ def process_image(path, output_dir="layers"):
         raise IOError(f"Error saving image to {save_path}!")
 
 
-if __name__ == "__main__":
+def run_boundaries():
     image_path = select_image()
     if image_path:
         try:
             process_image(image_path)
         except (FileNotFoundError, IOError) as e:
             print(e)
+
+if __name__ == "__main__":
+    run_boundaries()
