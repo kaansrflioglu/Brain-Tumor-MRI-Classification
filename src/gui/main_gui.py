@@ -1,5 +1,6 @@
 import os
 import sys
+import winreg
 
 root_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if root_dir not in sys.path:
@@ -9,78 +10,107 @@ import tkinter as tk
 from tkinter import ttk
 from src.gui.classifier_gui import ImageClassifierGUI
 
+def is_dark_theme_os():
+    try:
+        registry = winreg.ConnectRegistry(None, winreg.HKEY_CURRENT_USER)
+        key = winreg.OpenKey(registry, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")
+        value, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
+        return value == 0
+    except Exception:
+        return True # Default to dark on error or non-Windows
+
 class MainApplication(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Brain Tumor MRI Classification")
-        self.geometry("900x600")
-        self.configure(bg="#2E3440") # Dark theme background
+        self.geometry("800x650")
+        
+        # State (Auto-detect OS Theme)
+        self.is_dark_theme = is_dark_theme_os()
+        
+        # Theme palettes
+        self.themes = {
+            "dark": {
+                "bg": "#2E3440",
+                "fg": "#D8DEE9",
+                "accent": "#88C0D0",
+                "btn_bg": "#88C0D0",
+                "btn_fg": "#2E3440",
+                "header_bg": "#3B4252"
+            },
+            "light": {
+                "bg": "#ECEFF4",
+                "fg": "#2E3440",
+                "accent": "#5E81AC",
+                "btn_bg": "#5E81AC",
+                "btn_fg": "#ECEFF4",
+                "header_bg": "#D8DEE9"
+            }
+        }
         
         # Style configuration
         self.style = ttk.Style(self)
         if "clam" in self.style.theme_names():
             self.style.theme_use("clam")
-        
-        # Configure colors (Nord theme inspired)
-        self.bg_color = "#2E3440"
-        self.sidebar_color = "#3B4252"
-        self.text_color = "#D8DEE9"
-        self.accent_color = "#88C0D0"
-        
-        self.style.configure("Sidebar.TFrame", background=self.sidebar_color)
-        self.style.configure("Main.TFrame", background=self.bg_color)
-        self.style.configure("Title.TLabel", background=self.bg_color, foreground=self.accent_color, font=("Segoe UI", 24, "bold"))
-        self.style.configure("Sidebar.TButton", 
-                             background=self.sidebar_color, 
-                             foreground=self.text_color, 
-                             font=("Segoe UI", 12),
-                             borderwidth=0, focuscolor=self.sidebar_color)
-        self.style.map("Sidebar.TButton",
-                       background=[('active', '#4C566A')])
-                       
+            
         self.create_widgets()
+        self.apply_theme() # Apply initial theme
         
     def create_widgets(self):
-        # Sidebar
-        self.sidebar = ttk.Frame(self, style="Sidebar.TFrame", width=200)
-        self.sidebar.pack(side="left", fill="y")
-        self.sidebar.pack_propagate(False)
+        # Header Frame
+        self.header_frame = tk.Frame(self)
+        self.header_frame.pack(side="top", fill="x")
         
-        title_lbl = tk.Label(self.sidebar, text="MRI\nAnalyzer", bg=self.sidebar_color, fg=self.accent_color, font=("Segoe UI", 20, "bold"))
-        title_lbl.pack(pady=30)
+        self.title_label = tk.Label(self.header_frame, text="Brain Tumor MRI Analyzer", font=("Segoe UI", 20, "bold"))
+        self.title_label.pack(side="left", padx=20, pady=15)
         
-        buttons = [
-            ("Classification", lambda: self.show_frame(self.classifier_frame)),
-        ]
+        self.theme_btn = tk.Button(self.header_frame, command=self.toggle_theme, width=18,
+                                   font=("Segoe UI", 10, "bold"), borderwidth=0, cursor="hand2")
+        self.theme_btn.pack(side="right", padx=10, pady=15, ipady=5)
         
-        for text, cmd in buttons:
-            btn = ttk.Button(self.sidebar, text=text, command=cmd, style="Sidebar.TButton")
-            btn.pack(fill="x", pady=5, padx=10, ipady=5)
-            
         # Main content area
-        self.main_content = ttk.Frame(self, style="Main.TFrame")
-        self.main_content.pack(side="right", fill="both", expand=True)
-        
-        # Initialize Frames
-        self.classifier_frame = tk.Frame(self.main_content, bg=self.bg_color)
-        
-        self.frames = [self.classifier_frame]
-        
-        self.setup_classifier_frame()
-        self.show_frame(self.classifier_frame)
-        
-    def setup_classifier_frame(self):
-        lbl = ttk.Label(self.classifier_frame, text="Image Classification", style="Title.TLabel")
-        lbl.pack(pady=20)
+        self.main_content = tk.Frame(self)
+        self.main_content.pack(side="top", fill="both", expand=True)
         
         # Embedded classifier GUI
-        classifier = ImageClassifierGUI(self.classifier_frame, bg=self.bg_color)
-        classifier.pack(fill="both", expand=True)
+        self.classifier = ImageClassifierGUI(self.main_content)
+        self.classifier.pack(fill="both", expand=True)
 
-    def show_frame(self, frame_to_show):
-        for frame in self.frames:
-            frame.pack_forget()
-        frame_to_show.pack(fill="both", expand=True)
+    def toggle_theme(self):
+        self.is_dark_theme = not self.is_dark_theme
+        self.apply_theme()
+        
+    def apply_theme(self):
+        theme_key = "dark" if self.is_dark_theme else "light"
+        palette = self.themes[theme_key]
+        
+        # Window background
+        self.configure(bg=palette["bg"])
+        
+        # Header
+        self.header_frame.configure(bg=palette["header_bg"])
+        self.title_label.configure(bg=palette["header_bg"], fg=palette["accent"])
+        
+        # Theme Button
+        btn_text = "Light Theme ☀️" if self.is_dark_theme else "Dark Theme 🌙"
+        self.theme_btn.configure(
+            text=btn_text, 
+            bg=palette["btn_bg"], 
+            fg=palette["btn_fg"],
+            activebackground=palette["accent"],
+            activeforeground=palette["bg"]
+        )
+        
+        # Main content
+        self.main_content.configure(bg=palette["bg"])
+        
+        # Classifier GUI
+        self.classifier.set_theme(
+            bg_color=palette["bg"],
+            fg_color=palette["fg"],
+            btn_bg=palette["btn_bg"],
+            btn_fg=palette["btn_fg"]
+        )
 
 if __name__ == "__main__":
     app = MainApplication()
