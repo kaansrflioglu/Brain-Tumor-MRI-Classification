@@ -6,7 +6,7 @@ import shutil
 import os
 from src.utils.config import config, MODELS_DIR, RESULTS_DIR, PLOTS_DIR
 from src.data.loader import get_data_loaders
-from src.models.cnn import SimpleCNN
+from src.models.cnn import get_model
 from .trainer import train_epoch, validate_epoch
 
 def run_train_process(device_type="auto"):
@@ -24,16 +24,17 @@ def run_train_process(device_type="auto"):
     
     print(f"Using device: {device} for Training")
 
+    # Experiment with different architectures or optimizers
     experiments = [
-        {"name": "Exp1_Adam", "optimizer": "Adam", "lr": 0.0001},
-        {"name": "Exp2_SGD", "optimizer": "SGD", "lr": 0.001}
+        {"name": "Exp1_ImprovedCNN_Adam", "model_type": "improved_cnn", "optimizer": "Adam", "lr": 0.0001},
+        {"name": "Exp2_ResNet18_Adam", "model_type": "resnet18", "optimizer": "Adam", "lr": 0.0001}
     ]
 
     all_history = {}
 
     for exp in experiments:
         print(f"\n--- Starting Experiment: {exp['name']} ---")
-        model = SimpleCNN(num_classes=len(classes))
+        model = get_model(model_name=exp["model_type"], num_classes=len(classes))
         model.to(device)
 
         if exp["optimizer"] == "Adam":

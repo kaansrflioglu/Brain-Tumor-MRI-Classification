@@ -1,1 +1,1 @@
-from .cnn import SimpleCNN
+from .cnn import ImprovedCNN, get_model

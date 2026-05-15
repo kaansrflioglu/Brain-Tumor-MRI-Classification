@@ -10,7 +10,7 @@ from tkinter import filedialog, messagebox
 from PIL import Image, ImageTk
 import torch
 from torchvision import transforms
-from src.models.cnn import SimpleCNN
+from src.models.cnn import ImprovedCNN
 from src.utils.config import config, MODELS_DIR
 
 image_size = config['input-size']
@@ -32,7 +32,7 @@ class ImageClassifierGUI(tk.Frame):
         self.btn_bg = "#88C0D0"
         self.btn_fg = "#2E3440"
         
-        self.model = SimpleCNN()
+        self.model = ImprovedCNN()
         try:
             self.model.load_state_dict(torch.load(model_path, map_location=torch.device('cpu')))
             self.model.eval()
