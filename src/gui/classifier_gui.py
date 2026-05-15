@@ -6,7 +6,7 @@ if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
 import tkinter as tk
-from tkinter import filedialog
+from tkinter import filedialog, messagebox
 from PIL import Image, ImageTk
 import torch
 from torchvision import transforms
@@ -17,57 +17,67 @@ image_size = config['input-size']
 data_path_main = os.path.join(root_dir, config['data_path_main'])
 model_path = os.path.join(MODELS_DIR, "model.pth")
 
-
-class ImageClassifierGUI:
-    def __init__(self, master):
+class ImageClassifierGUI(tk.Frame):
+    def __init__(self, master, **kwargs):
+        super().__init__(master, **kwargs)
         self.result_label = None
         self.image_label = None
         self.select_button = None
-        self.master = master
-        self.master.title("Image Classifier")
+        
+        self.bg_color = kwargs.get('bg', '#f0f0f0')
+        
         self.model = SimpleCNN()
-        self.model.load_state_dict(torch.load(model_path, map_location=torch.device('cpu')))
-        self.model.eval()
+        try:
+            self.model.load_state_dict(torch.load(model_path, map_location=torch.device('cpu')))
+            self.model.eval()
+        except Exception as e:
+            print(f"Warning: Could not load model from {model_path}. Error: {e}")
+            
         self.create_widgets()
-        self.center_window()
-        root.resizable(width=False, height=False)
 
     def create_widgets(self):
         widget_style = {
-            'font': ("Helvetica", 12),
-            'bg': '#f0f0f0',
-            'fg': '#333',
+            'font': ("Segoe UI", 12),
+            'bg': self.bg_color,
+            'fg': '#D8DEE9',
         }
 
-        # Result Label
-        self.result_label = tk.Label(self.master, text="Classification Result: ", **widget_style)
-        self.result_label.pack(pady=20)
+        self.result_label = tk.Label(self, text="Classification Result: ", **widget_style)
+        self.result_label.pack(side='top', pady=20)
 
-        self.image_label = tk.Label(self.master, borderwidth=2, relief="solid", **widget_style)
-
-        self.image_label.pack(pady=10, padx=10)
-
-        self.select_button = tk.Button(self.master, text="Select Image", command=self.load_image, **widget_style)
+        self.select_button = tk.Button(self, text="Select Image", command=self.load_image)
         self.select_button.config(
+            font=("Segoe UI", 12, "bold"),
             borderwidth=0,
             highlightthickness=0,
             bd=0,
-            bg="#4CAF50",
-            fg="white",
+            bg="#88C0D0",
+            fg="#2E3440",
+            padx=20,
+            pady=10
         )
-        self.select_button.pack(side='bottom', pady=30, ipadx=15, ipady=8)  # Increased padding, button size
+        self.select_button.pack(side='bottom', pady=30)
+
+        self.image_label = tk.Label(self, borderwidth=0, text="No Image Selected", **widget_style)
+        self.image_label.pack(side='top', pady=10, padx=10, expand=True)
 
     def load_image(self):
-        file_path = filedialog.askopenfilename(title="Select Image", filetypes=[("Image files", "*.jpg;*.png")])
+        file_path = filedialog.askopenfilename(title="Select Image", filetypes=[("Image files", "*.jpg;*.png;*.jpeg")])
         if not file_path:
             return
-        image = Image.open(file_path)
-        image = image.resize((image_size, image_size))
-        photo = ImageTk.PhotoImage(image)
-        self.image_label.config(image=photo)
-        self.image_label.image = photo
-        result = self.classify_image(file_path)
-        self.result_label.config(text=f"Classification Result: {result}")
+            
+        try:
+            image = Image.open(file_path)
+            display_image = image.copy()
+            display_image.thumbnail((400, 400)) # Maintain aspect ratio for display
+            photo = ImageTk.PhotoImage(display_image)
+            self.image_label.config(image=photo, text="")
+            self.image_label.image = photo
+            
+            result = self.classify_image(file_path)
+            self.result_label.config(text=f"Classification Result:\n{result}")
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to classify image:\n{str(e)}")
 
     def classify_image(self, image_path):
         transform = transforms.Compose([
@@ -97,26 +107,3 @@ class ImageClassifierGUI:
 
         result_text = f"{predicted_class_name}\n\n" + "\n".join(confidence_scores)
         return result_text
-
-    def center_window(self):
-        screen_width = self.master.winfo_screenwidth()
-        screen_height = self.master.winfo_screenheight()
-        preferred_width = 360
-        preferred_height = 500
-        if preferred_width > screen_width * 0.8:
-            preferred_width = int(screen_width * 0.8)
-        if preferred_height > screen_height * 0.8:
-            preferred_height = int(screen_height * 0.8)
-        x = (screen_width - preferred_width) // 2
-        y = (screen_height - preferred_height) // 2
-        self.master.geometry(f"{preferred_width}x{preferred_height}+{x}+{y}")
-        self.master.resizable(True, True)
-        self.master.minsize(360, 500)
-        self.master.maxsize(screen_width, screen_height)
-
-
-if __name__ == "__main__":
-    root = tk.Tk()
-    root.wm_attributes('-toolwindow', 'True')
-    app = ImageClassifierGUI(root)
-    root.mainloop()

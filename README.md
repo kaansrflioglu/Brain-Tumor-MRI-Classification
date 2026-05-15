@@ -74,7 +74,7 @@ python main.py --device cuda
 *Not: Eğitim ve doğrulama süreçleri sırasında terminal üzerinde anlık kayıp (loss) değerlerini ve batch ilerlemesini gösteren dinamik bir ilerleme çubuğu (progress bar) bulunmaktadır.*
 
 ### GUI (Arayüz) Araçları
-Eğitilen modelleri kullanarak tekli resim sınıflandırma testi (Inference) yapmak veya görüntü işleme araçlarını (Layering, Vanishing, Boundaries) kullanmak için ana arayüzü başlatın:
+Eğitilen modelleri kullanarak tekli resim sınıflandırma testi (Inference) yapmak için ana arayüzü başlatın:
 
 ```bash
 python src/gui/main_gui.py
